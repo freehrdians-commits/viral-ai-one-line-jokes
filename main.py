@@ -12,17 +12,22 @@ JOKE = (
     "'You're not alone: 12,000 people asked me the exact same thing today.'"
 )
 
+MAX_CHARS = 280
+MAX_WORDS = 60
+
 
 def main() -> None:
+    text = JOKE.strip()
+    assert 1 <= len(text) <= MAX_CHARS, f"entry length {len(text)} out of range"
+    assert len(text.split()) <= MAX_WORDS, "entry too wordy for one line"
+    assert "\n" not in text, "entry must be a single line"
     out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     out_dir.mkdir(parents=True, exist_ok=True)
     entry = out_dir / "entry.txt"
-    entry.write_text(JOKE, encoding="utf-8")
-    text = entry.read_text(encoding="utf-8")
-    assert 1 <= len(text) <= 280, f"entry length {len(text)} out of range"
-    assert "\n" not in text, "entry must be a single line"
-    assert text.strip(), "entry must not be only white space"
-    print(f"wrote {entry} ({len(text)} chars)")
+    entry.write_text(text, encoding="utf-8")
+    back = entry.read_text(encoding="utf-8")
+    assert back == text, "entry did not round-trip"
+    print(f"wrote {entry} ({len(text)} chars, {len(text.split())} words)")
 
 
 if __name__ == "__main__":
